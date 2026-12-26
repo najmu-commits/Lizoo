@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Track Your Order - PAWA MACHIPS{% endblock %}
+
+{% block content %}
+
+<div class="container" style="padding: 2.5rem 1.5rem;">
+  <div style="text-align: center; max-width: 600px; margin: 0 auto 2.5rem auto;">
+    <span class="badge badge-pending" style="margin-bottom: 0.5rem;">Real-Time Status</span>
+    <h1 style="font-size: 2.2rem;">Fuatilia Oda Yako Hapa</h1>
+    <p class="text-muted">Ingiza Namba ya Oda (mfano: PM-20260903-001) na namba ya simu ili kuona hali halisi ya Oda Yako.</p>
+  </div>
+
+  <!-- Search Card -->
+  <div style="background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); max-width: 650px; margin: 0 auto; padding: 2rem; box-shadow: var(--shadow-sm);">
+    <form id="order-tracking-form">
+      <div class="form-group">
+        <label class="form-label" for="track_order_number">Namba ya Oda <span class="required">*</span></label>
+        <input
+          type="text"
+          id="track_order_number"
+          class="form-control"
+          placeholder="e.g. PM-20260903-001"
+          value="{{ order_number if order_number else '' }}"
+          required
+          style="text-transform: uppercase; font-family: monospace; font-size: 1.1rem;">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="track_phone">Namba ya Simu <span style="font-weight: normal; color: var(--text-muted);">(Optional Verification)</span></label>
+        <input
+          type="tel"
+          id="track_phone"
+          class="form-control"
+          placeholder="e.g. 0712345678">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="padding: 0.85rem; font-size: 1.05rem;">
+        Fuatilia Oda Yangu
+      </button>
+    </form>
+  </div>
+
+  <!-- Error Alert -->
+  {% if not_found %}
+  <div id="track-error-alert" class="alert alert-danger" style="display: block; max-width: 650px; margin: 1.5rem auto;">
+    Hauwezi kufikia oda '{{ order_number }}'. Tafadhali angalia namba ya oda na jaribu tena.
+  </div>
+  {% else %}
+  <div id="track-error-alert" class="alert alert-danger" style="display: none; max-width: 650px; margin: 1.5rem auto;"></div>
+  {% endif %}
+
+  <!-- Realtime Results Container -->
+  <div id="tracking-result-container" style="margin-top: 2rem;">
+    {% if order %}
+      <!-- Initial server-rendered state if order was provided via URL -->
+      <div class="tracking-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem;">
+          <div>
+            <span style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;">Tracking Order</span>
+            <h3 style="font-family: monospace; font-size: 1.5rem; color: var(--primary-hover); margin-top: 0.2rem;">{{ order.order_number }}</h3>
+          </div>
+          <div>
+            <span class="badge {{ order.status | status_badge_class }}" style="font-size: 0.95rem; padding: 0.4rem 1rem;">
+              {{ order.status }}
+            </span>
+          </div>
+        </div>
+
+        <div class="stepper">
+          {% if order.status == 'Cancelled' %}
+            <div class="step cancelled active" style="width: 100%;">
+              <div class="step-circle" style="background: var(--secondary); color: #fff; border-color: var(--secondary);">✕</div>
+              <div class="step-label" style="color: var(--secondary); font-size: 1rem;">Order Cancelled</div>
+            </div>
+          {% else %}
+            {% set steps = ['Pending', 'Confirmed', 'Preparing', 'Ready', 'Out for Delivery', 'Completed'] %}
+            {% set cur_idx = steps.index(order.status) if order.status in steps else 0 %}
+            {% for s in steps %}
+              {% set step_idx = loop.index0 %}
+              <div class="step {% if step_idx < cur_idx %}completed{% elif step_idx == cur_idx %}active{% endif %}">
+                <div class="step-circle">
+                  {% if step_idx < cur_idx %}✓{% else %}{{ loop.index }}{% endif %}
+                </div>
+                <div class="step-label">{{ s }}</div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <div style="background: var(--bg-main); border-radius: var(--radius-md); padding: 1.25rem; border-left: 4px solid var(--primary); margin: 1.5rem 0;">
+          <div style="font-weight: 700; margin-bottom: 0.3rem;">Current Status:</div>
+          <p style="color: var(--text-main); margin: 0;">
+            {% if order.status == 'Pending' %}
+              Your order has been received and is awaiting kitchen confirmation.
+            {% elif order.status == 'Confirmed' %}
+              Order confirmed by Ubungo branch. Preparing to cook!
+            {% elif order.status == 'Preparing' %}
+              Chakula chako kinaandaliwa jikoni. Our chef is currently frying your crispy chips &amp; grill.
+            {% elif order.status == 'Ready' %}
+              Your food is hot, packed, and ready for dispatch.
+            {% elif order.status == 'Out for Delivery' %}
+              Rider is on the way to your delivery address!
+            {% elif order.status == 'Completed' %}
+              Order delivered. Asante sana for dining with PAWA MACHIPS!
+            {% elif order.status == 'Cancelled' %}
+              This order has been cancelled.
+            {% endif %}
+          </p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; font-size: 0.9rem; margin-top: 1.5rem;">
+          <div>
+            <strong style="color: var(--text-muted); display: block;">Customer Name:</strong>
+            <span>{{ order.customer_name }}</span>
+          </div>
+          <div>
+            <strong style="color: var(--text-muted); display: block;">Phone Number:</strong>
+            <span>{{ order.customer_phone }}</span>
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <strong style="color: var(--text-muted); display: block;">Delivery Address:</strong>
+            <span>{{ order.customer_address }}</span>
+          </div>
+          <div>
+            <strong style="color: var(--text-muted); display: block;">Payment Method:</strong>
+            <span>{{ order.payment_method or 'Cash' }}</span>
+            <span class="badge {% if order.payment_status == 'Paid' %}badge-completed{% else %}badge-pending{% endif %}" style="margin-left: 0.25rem;">
+              {{ order.payment_status or 'Pending' }}
+            </span>
+          </div>
+          <div>
+            <strong style="color: var(--text-muted); display: block;">Transaction Ref:</strong>
+            <code>{{ order.transaction_id or 'N/A' }}</code>
+          </div>
+          <div style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px dashed var(--border);">
+            <strong style="font-size: 1.1rem;">Total Amount:</strong>
+            <strong style="font-size: 1.3rem; color: var(--secondary);">{{ order.total_amount | currency }}</strong>
+          </div>
+        </div>
+
+        {% if order['items'] %}
+          <div style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+            <h4 style="margin-bottom: 1rem;">Ordered Food Items</h4>
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem;">
+              <tbody>
+                {% for item in order['items'] %}
+                  <tr style="border-bottom: 1px solid var(--border);">
+                    <td style="padding: 0.6rem 0; font-weight: 600;">{{ item.food_name }}</td>
+                    <td style="padding: 0.6rem; text-align: center;">x{{ item.quantity }}</td>
+                    <td style="padding: 0.6rem 0; text-align: right; color: var(--secondary); font-weight: 700;">{{ item.subtotal | currency }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/track.js') }}"></script>
+{% endblock %}

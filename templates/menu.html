@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Food Menu - PAWA MACHIPS{% endblock %}
+
+{% block content %}
+
+<!-- Menu Hero Banner -->
+<div style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); color: #fff; padding: 2.5rem 0; border-bottom: 1px solid var(--dark-light);">
+  <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+    <div>
+      <span class="badge badge-pending" style="margin-bottom: 0.5rem;">Our Delicacies</span>
+      <h1 style="color: #fff; font-size: 2.4rem;">PAWA MACHIPS Menu</h1>
+      <p style="color: #CBD5E1; margin-top: 0.25rem;">Pata Menyu Yetu: Chipsi safi, Zege, Kuku Choma, Mishkaki, na Vinywaji Baridi!</p>
+    </div>
+
+    <!-- Search Form -->
+    <form action="{{ url_for('main.menu') }}" method="GET" style="display: flex; gap: 0.5rem; max-width: 360px; width: 100%;">
+      {% if selected_category != 'All' %}
+        <input type="hidden" name="category" value="{{ selected_category }}">
+      {% endif %}
+      <input
+        type="text"
+        name="search"
+        class="form-control"
+        placeholder="Search chips, kuku, burger..."
+        value="{{ search_query }}">
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    </form>
+  </div>
+</div>
+
+<!-- Category Filter Pills Bar -->
+<div class="category-filter-section">
+  <div class="container">
+    <div class="category-scroll">
+      <a
+        href="{{ url_for('main.menu', category='All', search=search_query if search_query else None) }}"
+        class="category-pill {% if selected_category == 'All' %}active{% endif %}">
+        Orodha Yote
+      </a>
+      {% for cat in categories %}
+        <a
+          href="{{ url_for('main.menu', category=cat, search=search_query if search_query else None) }}"
+          class="category-pill {% if selected_category == cat %}active{% endif %}">
+          {{ cat }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Foods Grid Container -->
+<section class="section" style="padding-top: 2rem;">
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h2 style="font-size: 1.5rem;">
+        {% if selected_category == 'All' %}
+          Orodha Yote
+        {% else %}
+          Category: <span class="text-primary">{{ selected_category }}</span>
+        {% endif %}
+        <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">({{ foods|length }} items)</span>
+      </h2>
+
+      {% if search_query %}
+        <a href="{{ url_for('main.menu') }}" style="font-size: 0.9rem; color: var(--secondary);">
+          ✕ Clear Search ("{{ search_query }}")
+        </a>
+      {% endif %}
+    </div>
+
+    {% if foods|length == 0 %}
+      <div class="cart-card empty-state">
+        <div class="empty-icon">🍽️</div>
+        <h3>Chakula hiki hakipatikani kwa sasa</h3>
+        <p class="text-muted" style="margin: 0.5rem 0 1.5rem 0;">Hatukuweza kupata chakula chochote kinacholingana na aina uliyochagua au neno ulilolichagua. Jaribu aina nyingine ya chakula au neno lingine ulilolichagua.</p>
+        <a href="{{ url_for('main.menu') }}" class="btn btn-primary">Angalia Menyu Yote</a>
+      </div>
+    {% else %}
+      <div class="food-grid">
+        {% for food in foods %}
+          <div class="food-card">
+            <div class="food-card-img-wrapper">
+              <img
+                src="{{ url_for('static', filename='images/' + food.image) }}"
+                alt="{{ food.name }}"
+                class="food-card-img">
+              <span class="food-card-badge">{{ food.category }}</span>
+              <div class="food-card-availability">
+                {% if food.available %}
+                  <span class="badge badge-available">Available</span>
+                {% else %}
+                  <span class="badge badge-unavailable">Sold Out</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="food-card-body">
+              <h3 class="food-card-title">
+                <a href="{{ url_for('main.food_details', food_id=food.id) }}">{{ food.name }}</a>
+              </h3>
+              <p class="food-card-desc">{{ food.description }}</p>
+              <div class="food-card-price">{{ food.price | currency }}</div>
+
+              <div class="food-card-footer">
+                {% if food.available %}
+                  <div class="qty-control" style="margin-right: 0.5rem;">
+                    <button class="qty-btn" data-qty-action="minus" data-target="qty-menu-{{ food.id }}">-</button>
+                    <input type="text" id="qty-menu-{{ food.id }}" class="qty-input" value="1" readonly>
+                    <button class="qty-btn" data-qty-action="plus" data-target="qty-menu-{{ food.id }}">+</button>
+                  </div>
+                  <button
+                    class="btn btn-primary btn-sm btn-block"
+                    data-add-cart
+                    data-id="{{ food.id }}"
+                    data-name="{{ food.name }}"
+                    data-price="{{ food.price }}"
+                    data-category="{{ food.category }}"
+                    data-image="{{ food.image }}"
+                    data-qty-input="qty-menu-{{ food.id }}">
+                    + Weka kwenye kapu
+                  </button>
+                {% else %}
+                  <button class="btn btn-outline btn-sm btn-block" disabled>Kimeisha</button>
+                {% endif %}
+              </div>
+
+              <div style="margin-top: 0.75rem; text-align: center;">
+                <a href="{{ url_for('main.food_details', food_id=food.id) }}" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">
+                  Angalia Maelezo Zaidi &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

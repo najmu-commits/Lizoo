@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}PAWA MACHIPS - Delicious Food. Great Taste. Fast Service.{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-badge">
+        <span>ORIGINAL</span> 100% Authentic Tanzanian Taste
+      </div>
+      <h1 class="hero-title">
+        Karibu       <span>PAWA MACHIPS</span>
+      </h1>
+      <p class="hero-subtitle">
+        {{ config.RESTAURANT_TAGLINE }} Viazi vya kukaanga (chipsi) vya moto vilivyoandaliwa sasa hivi, Chipsi Mayai (Zege) ya kuvutia, kuku choma wa moto, mishkaki laini, na baga za kisasa.
+      </p>
+
+      <div class="hero-cta">
+        <a href="{{ url_for('main.menu') }}" class="btn btn-primary">
+          Nunua Sasa
+        </a>
+        <a href="{{ url_for('main.menu') }}" class="btn btn-outline-white">
+          <span>📋</span> Angalia Menyu
+        </a>
+      </div>
+
+      <div class="hero-features">
+        <div class="feature-item">
+          <div class="feature-icon">⚡</div>
+          <span>Pata kwa haraka</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🍗</div>
+          <span>Safii na tamu</span>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">💰</div>
+          <span>Bei nafuu</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-image-card">
+        <img src="{{ url_for('static', filename='images/chips_mayai.jpg') }}" alt="Chips Mayai Zege" style="border-radius: 12px; width: 100%; object-fit: cover; max-height: 280px;">
+        <div class="hero-floating-tag">
+          TSh 3,000 <span style="font-size: 0.8rem; font-weight: normal;">/ Zege</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Popular Food Section -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Vyakula pendwa zaidi</h2>
+      <p class="section-subtitle">Vyakula pendwa zaidi vinavyopatikana hapa vilivyopikwa kwa ubora, ladha tamu na viungo hasilia.</p>
+    </div>
+
+    <div class="food-grid">
+      {% for food in popular_foods %}
+        <div class="food-card">
+          <div class="food-card-img-wrapper">
+            <img src="{{ url_for('static', filename='images/' + food.image) }}" alt="{{ food.name }}" class="food-card-img">
+            <span class="food-card-badge">{{ food.category }}</span>
+            <div class="food-card-availability">
+              {% if food.available %}
+                <span class="badge badge-available">Inapatikana</span>
+              {% else %}
+                <span class="badge badge-unavailable">Kimeisha</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="food-card-body">
+            <h3 class="food-card-title">
+              <a href="{{ url_for('main.food_details', food_id=food.id) }}">{{ food.name }}</a>
+            </h3>
+            <p class="food-card-desc">{{ food.description }}</p>
+            <div class="food-card-price">{{ food.price | currency }}</div>
+
+            <div class="food-card-footer">
+              {% if food.available %}
+                <div class="qty-control" style="margin-right: 0.5rem;">
+                  <button class="qty-btn" data-qty-action="minus" data-target="qty-home-{{ food.id }}">-</button>
+                  <input type="text" id="qty-home-{{ food.id }}" class="qty-input" value="1" readonly>
+                  <button class="qty-btn" data-qty-action="plus" data-target="qty-home-{{ food.id }}">+</button>
+                </div>
+                <button
+                  class="btn btn-primary btn-sm btn-block"
+                  data-add-cart
+                  data-id="{{ food.id }}"
+                  data-name="{{ food.name }}"
+                  data-price="{{ food.price }}"
+                  data-category="{{ food.category }}"
+                  data-image="{{ food.image }}"
+                  data-qty-input="qty-home-{{ food.id }}">
+                  + Weka kwenye kapu
+                </button>
+              {% else %}
+                <button class="btn btn-outline btn-sm btn-block" disabled>Kimeisha</button>
+              {% endif %}
+            </div>
+            
+            <div style="margin-top: 0.75rem; text-align: center;">
+              <a href="{{ url_for('main.food_details', food_id=food.id) }}" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">
+                Angalia Maelezo Zaidi &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div style="text-align: center; margin-top: 2rem;">
+      <a href="{{ url_for('main.menu') }}" class="btn btn-secondary" style="padding: 0.85rem 2rem;">
+        Angalia Menyu Yote ({{ categories|length }}) &rarr;
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section class="section section-alt" id="about">
+  <div class="container about-grid">
+    <div class="about-visual">
+      <img src="{{ url_for('static', filename='images/chips_kuku_robo.jpg') }}" alt="About PAWA MACHIPS" style="border-radius: 16px; box-shadow: var(--shadow-lg); width: 100%; object-fit: cover; max-height: 340px;">
+    </div>
+
+    <div class="about-text">
+      <span class="badge badge-pending" style="margin-bottom: 0.75rem;">Stori yetu &amp; jitihada</span>
+      <h2 class="section-title">Kuhusu PAWA MACHIPS</h2>
+      <p>
+        Ilianzishwa Mpapura, <strong>PAWA MACHIPS</strong> imekua kivutio kinachopendwa zaidi jijini kwa viazi vya kukaanga, chipsi mayai (zege) na vyakula vya moto vya kuchoma (kuku, mishkaki, baga).
+      </p>
+      <p>
+        Ili kufikia mafanikio, tuliamini katika ubora, kujituma na ushirikiano mzuri na wateja wetu.
+      </p>
+      <p>
+        Wewe unayependa Chipsi mayai au Chipsi Kuku, PAWA MACHIPS inakupa utamu halisi wa chakula bora, kilichopikwa vizuri na unafuu wa bei.
+      </p>
+
+      <div style="margin-top: 2rem;">
+        <a href="{{ url_for('main.menu') }}" class="btn btn-primary">Onja ladha halisi</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact Section -->
+<section class="section" id="contact">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Mawasiliano &amp; Mahali Tulipo</h2>
+      <p class="section-subtitle"> Tupo tayari kukuhudumia muda wote! Tembelea tawi letu au fanya oda mtandaoni kwa huduma ya kuleta ulipo.</p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="contact-icon"><img src="{{ url_for('static', filename='images/location.jpg') }}"></div>
+        <h4 class="contact-title">Mahali tulipo</h4>
+        <p class="contact-detail">{{ config.LOCATION }}</p>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon"><img src="{{ url_for('static', filename='images/whatsapp.png') }}"></div>
+        <h4 class="contact-title">Piga au WhatsApp</h4>
+        <p class="contact-detail">{{ config.PHONE_NUMBER }}</p>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon"><img src="{{ url_for('static', filename='images/gmail.webp') }}"></div>
+        <h4 class="contact-title">Email</h4>
+        <p class="contact-detail">{{ config.EMAIL }}</p>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon"><img src="{{ url_for('static', filename='images/watch.jpg') }}"></div>
+        <h4 class="contact-title">Saa za kazi</h4>
+        <p class="contact-detail">{{ config.OPENING_HOURS }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

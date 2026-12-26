@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}{{ food.name }} - PAWA MACHIPS{% endblock %}
+
+{% block content %}
+
+<div class="container" style="padding: 2.5rem 1.5rem;">
+  <!-- Breadcrumb -->
+  <div style="margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+    <a href="{{ url_for('main.index') }}">Home</a> &gt;
+    <a href="{{ url_for('main.menu') }}">Menu</a> &gt;
+    <a href="{{ url_for('main.menu', category=food.category) }}">{{ food.category }}</a> &gt;
+    <strong style="color: var(--dark);">{{ food.name }}</strong>
+  </div>
+
+  <div class="cart-layout" style="align-items: flex-start;">
+    <!-- Food Image Banner -->
+    <div style="background: #1E293B; border-radius: var(--radius-lg); overflow: hidden; padding: 1.5rem; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md);">
+      {% if food.image %}
+        <img
+          src="{{ url_for('static', filename='images/' + food.image) }}"
+          alt="{{ food.name }}"
+          style="max-width: 100%; max-height: 380px; object-fit: contain;">
+      {% else %}
+        <div style="color: #94A3B8; font-size: 3rem;">🍽️</div>
+      {% endif %}
+    </div>
+
+    <!-- Details Box -->
+    <div class="cart-card">
+      <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem;">
+        <span class="badge badge-pending">{{ food.category }}</span>
+        {% if food.available %}
+          <span class="badge badge-available">In Stock &amp; Fresh</span>
+        {% else %}
+          <span class="badge badge-unavailable">Temporarily Unavailable</span>
+        {% endif %}
+      </div>
+
+      <h1 style="font-size: 2rem; margin-bottom: 0.75rem;">{{ food.name }}</h1>
+
+      <div style="font-size: 1.8rem; font-weight: 800; color: var(--secondary); margin-bottom: 1.25rem;">
+        {{ food.price | currency }}
+      </div>
+
+      <div style="border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 1.25rem 0; margin-bottom: 1.5rem;">
+        <h4 style="margin-bottom: 0.5rem; font-size: 1rem;">Description:</h4>
+        <p style="color: #334155; font-size: 1.05rem; line-height: 1.6;">
+          {{ food.description }}
+        </p>
+      </div>
+
+      <!-- Quick Info Badges -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; font-size: 0.9rem;">
+        <div style="background: var(--bg-main); padding: 0.75rem; border-radius: var(--radius-sm);">
+          <strong style="display: block; color: var(--text-muted);">Preparation:</strong>
+          <span>Made Fresh to Order</span>
+        </div>
+        <div style="background: var(--bg-main); padding: 0.75rem; border-radius: var(--radius-sm);">
+          <strong style="display: block; color: var(--text-muted);">Estimated Delivery:</strong>
+          <span>25 - 35 Minutes</span>
+        </div>
+      </div>
+
+      <!-- Action: Quantity & Add to Cart -->
+      {% if food.available %}
+        <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem;">
+          <div class="qty-control" style="height: 48px;">
+            <button class="qty-btn" data-qty-action="minus" data-target="detail-qty" style="width: 44px; height: 48px; font-size: 1.2rem;">-</button>
+            <input type="text" id="detail-qty" class="qty-input" value="1" style="width: 48px; height: 48px; font-size: 1.1rem;" readonly>
+            <button class="qty-btn" data-qty-action="plus" data-target="detail-qty" style="width: 44px; height: 48px; font-size: 1.2rem;">+</button>
+          </div>
+
+          <button
+            class="btn btn-primary"
+            style="flex-grow: 1; height: 48px; font-size: 1.05rem;"
+            data-add-cart
+            data-id="{{ food.id }}"
+            data-name="{{ food.name }}"
+            data-price="{{ food.price }}"
+            data-category="{{ food.category }}"
+            data-image="{{ food.image }}"
+            data-qty-input="detail-qty">
+            🛒 Add to Cart
+          </button>
+        </div>
+      {% else %}
+        <div class="alert alert-danger" style="margin-bottom: 1.5rem;">
+          This item is currently sold out. Please check back later or try our other delicacies!
+        </div>
+      {% endif %}
+
+      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 1rem;">
+        <a href="{{ url_for('main.menu') }}" class="btn btn-outline btn-sm">&larr; Back to Food Menu</a>
+        <a href="{{ url_for('main.cart') }}" class="btn btn-secondary btn-sm">View Cart 🛒</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Foods -->
+  {% if related_foods %}
+    <div style="margin-top: 4rem;">
+      <h3 style="font-size: 1.4rem; margin-bottom: 1.5rem;">More in {{ food.category }}</h3>
+      <div class="food-grid">
+        {% for rel in related_foods %}
+          <div class="food-card">
+            <div class="food-card-img-wrapper" style="height: 160px;">
+              <img src="{{ url_for('static', filename='images/' + rel.image) }}" alt="{{ rel.name }}" class="food-card-img">
+            </div>
+            <div class="food-card-body">
+              <h4 class="food-card-title">
+                <a href="{{ url_for('main.food_details', food_id=rel.id) }}">{{ rel.name }}</a>
+              </h4>
+              <div class="food-card-price">{{ rel.price | currency }}</div>
+              <a href="{{ url_for('main.food_details', food_id=rel.id) }}" class="btn btn-outline btn-sm btn-block">View Details</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}
